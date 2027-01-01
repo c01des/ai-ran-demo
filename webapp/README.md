@@ -1,6 +1,6 @@
 # Web demo
 
-Nine pages. Pictures: `screenshots/`.
+Ten pages. Pictures: `screenshots/`.
 
 ## Start
 
@@ -53,6 +53,7 @@ and the texts are the same. Three things are different:
 | `intents.py` | the two intents and their comparison with the result |
 | `session_store.py` | all visitors: limit and expiry |
 | `page_data.py` | what the page reads once: configuration and measured results |
+| `architecture.py` | blocks, arrows and steps of the page Architecture |
 | `server.py` | web addresses, input checks, stream |
 | `browser_app.py`, `light_models.py`, `browser/*.js` | the version in the browser, without `server.py`, `session_store.py` and `models.py` |
 | `static/js/main.js` | start, connection, change of page |
@@ -62,6 +63,7 @@ and the texts are the same. Three things are different:
 | `static/js/*_page.js` | one file for each page |
 | `static/js/operator.js` | loop switches, failure form, mode request |
 | `static/js/table.js`, `line_chart.js`, `format.js` | shared tables, charts, number formats |
+| `static/js/architecture_texts.js`, `architecture_values.js`, `architecture_drawing.js` | texts, live values and drawing of the page Architecture |
 | `static/js/topology.js`, `signal_map.js`, `day_chart.js`, `decision_table.js`, `policy_detail.js` | one drawing each |
 
 ## Web addresses
@@ -135,6 +137,8 @@ the lowest, mean and highest value of the time range. API field = field of the s
 | Performance | values, CSV file | `intervals[]` | `DayRecorder.add_tick` |
 | Results | all values | `/api/results` | `benchmark/run_benchmark.py`, 20 days per case |
 | Results | rule without hours | `/api/results`, `rule_any_hour` | `benchmark/explain_checks.py`, same 20 days |
+| Architecture | blocks, arrows, steps | `architecture` (config) | `webapp/architecture.py`, compared with the real calls by a test |
+| Architecture | values of a step | `decision`, `policies[]`, `outages[]`, `checks[]`, `guard_limits`, `intents`, `cells[]` | the same functions as on the other pages |
 | About | limits, models, equations | `/api/config` | `network_config.yaml`, `agent_config.yaml`, the two model files |
 | gNB panel | Now | `cells[]` | `CellState` |
 | gNB panel | Configuration | `gnbs[]` (config) | `network_config.yaml` |
@@ -143,6 +147,7 @@ Proof:
 
 - `tests/test_webapp.py::test_day_equals_the_benchmark` compares the complete day with `results/measured.json`.
 - `tests/test_webapp_pages.py` compares policies, failures, intents and the equations of About with the engine.
+- `tests/test_architecture.py` records every call between two blocks during a day and compares it with the arrows of the page Architecture.
 - On 2027-01-01 a real browser (Edge) compared 960 values on six pages with the server, in the three scenarios. No difference.
 
 ## Known limits

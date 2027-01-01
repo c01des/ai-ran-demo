@@ -7,6 +7,7 @@ import yaml
 
 from simulator import traffic_model
 from simulator.network_simulator import SLEEP_MODES, NetworkSimulator
+from webapp.architecture import describe_architecture
 from webapp.demo_session import SPEEDS
 from webapp.recorder import KPIS
 from webapp.simulated_day import FAILURE_DURATIONS, FAILURE_TYPES, SCENARIOS
@@ -53,6 +54,7 @@ def describe_config(config: dict, model_facts: dict) -> dict:
             "checks_in_a_row": config["healing_agent"]["consecutive_anomaly_ticks"],
             "ss_rsrp_dbm": kpi["rsrp_min_dbm"],
         },
+        "architecture": describe_architecture(),
         "kpis": KPIS,
         "coverage_points": [{"x_m": x, "y_m": y} for x, y in simulator.sample_points],
         "failure_types": FAILURE_TYPES,

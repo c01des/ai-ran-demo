@@ -4,11 +4,11 @@ import * as api from "./api.js";
 import { element, number, timeOfTick } from "./format.js";
 
 const PAGES = [
-  ["overview", "Overview"], ["cells", "Cells"], ["energy", "Energy saving"],
+  ["overview", "Overview"], ["architecture", "Architecture"], ["cells", "Cells"], ["energy", "Energy saving"],
   ["healing", "Self-healing"], ["policies", "Policies"], ["intents", "Intents"],
   ["performance", "Performance"], ["results", "Results"], ["about", "About"],
 ];
-const WITHOUT_PANEL = ["results", "about"]; // these pages do not show the simulation
+const WITHOUT_PANEL = ["architecture", "results", "about"]; // these pages open before the simulation is ready
 
 const byId = (id) => document.getElementById(id);
 
@@ -80,7 +80,7 @@ export function currentPage() {
   return PAGES.some(([page]) => page === id) ? id : PAGES[0][0];
 }
 
-/** False for the pages that do not show the simulation. */
+/** False for the pages that can be read without the simulation. */
 export const showsSimulation = () => !WITHOUT_PANEL.includes(currentPage());
 
 export function drawNavigation() {

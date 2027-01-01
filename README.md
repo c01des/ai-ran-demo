@@ -80,6 +80,10 @@ All values: `results/measured.json` and `results/explain_checks.json`. To measur
 
 simulator → rApp (PPO or Isolation Forest) → A1 policy → xApp → Safety Guard → E2 action → simulator
 
+The page *Architecture* of the demo follows this way step by step, with the values of the running simulation. A test compares its arrows with the real calls of the program.
+
+![Architecture page](webapp/screenshots/architecture.png)
+
 | Folder | Content |
 |---|---|
 | `simulator/` | load, power, signal, failures |

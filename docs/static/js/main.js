@@ -5,6 +5,7 @@ import { Day } from "./day.js";
 import { element } from "./format.js";
 import { EnergyPage } from "./energy_page.js";
 import { OverviewPage } from "./overview_page.js";
+import { ArchitecturePage } from "./architecture_page.js";
 import { CellsPage } from "./cells_page.js";
 import { HealingPage } from "./healing_page.js";
 import { PoliciesPage } from "./policies_page.js";
@@ -124,6 +125,7 @@ async function start() {
   const context = { config, session, run, select: selectGnb };
   pages = {
     overview: new OverviewPage(context),
+    architecture: new ArchitecturePage(context),
     cells: new CellsPage(context),
     energy: new EnergyPage(context),
     healing: new HealingPage(context),
