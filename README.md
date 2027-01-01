@@ -1,5 +1,7 @@
 # AI-RAN Autonomous Operations
 
+**Open the demo: https://c01des.github.io/ai-ran-demo/**
+
 A web demo of two automatic control loops for a 5G radio network:
 
 - **Energy saving.** Every 5 simulated minutes, a PPO agent proposes a sleep mode for each gNB.
