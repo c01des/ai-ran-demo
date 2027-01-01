@@ -1,0 +1,15 @@
+# The versions used for the training and the measurements (Python 3.14.2)
+numpy==2.4.4
+scikit-learn==1.8.0
+scipy==1.17.1
+torch==2.11.0
+stable-baselines3==2.8.0
+gymnasium==1.2.3
+cloudpickle==3.1.2
+joblib==1.5.3
+pandas==3.0.2
+PyYAML==6.0.3
+fastapi==0.135.3
+starlette==1.0.0
+pydantic==2.13.1
+uvicorn==0.44.0
