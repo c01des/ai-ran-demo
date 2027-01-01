@@ -1,0 +1,22 @@
+# =============================================================================
+# MODULE: intent/intent_examples.yaml
+# PURPOSE: Example operator intent strings for testing and documentation.
+#          Used by intent_parser.py tests and as reference for operators.
+# =============================================================================
+
+examples:
+  energy_saving:
+    - "Reduce energy by 30% at night while keeping 95% coverage"
+    - "Save 25% energy during off-peak hours"
+    - "Cut power by 20% always maintaining 98% coverage"
+    - "Green RAN: reduce energy by 15% at night"
+
+  self_healing:
+    - "Automatically recover from cell failures within 2 minutes"
+    - "Self-healing with recovery under 30 seconds"
+    - "Auto-heal cell outages with no human intervention"
+
+  invalid:
+    - "asdf qwerty zxcvbnm blah blah"
+    - ""
+    - "random text with no meaning"

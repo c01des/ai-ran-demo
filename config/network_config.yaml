@@ -1,0 +1,148 @@
+# =============================================================================
+# MODULE: config/network_config.yaml
+# PURPOSE: Single source of truth for all network topology and 5G RAN
+#          parameters.  Every number used by the simulator, agents, and
+#          dashboard lives here.  Aligned with 3GPP NR (5G) gNB topology.
+# INPUTS:  N/A (static configuration file)
+# OUTPUTS: Dictionary loaded via yaml.safe_load() by all downstream modules.
+# DEPENDENCIES: PyYAML (pyyaml>=6.0)
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# gNB TOPOLOGY (5G NR)
+# 6 gNBs (next-generation Node Bs) arranged in a hexagonal-like layout.
+# Positions are in meters from a reference point (0,0) at the site center.
+# Each gNB serves one or more cells with massive MIMO (64T64R default).
+# -----------------------------------------------------------------------------
+cells:
+  - id: 0
+    x_m: 0.0        # meters — center of cluster
+    y_m: 0.0        # meters
+    gnb_type: "macro"          # gNB category: macro, micro, pico
+    max_tx_power_dbm: 46.0      # 40 W — typical macro cell max EIRP (3GPP NR)
+    nominal_tx_power_dbm: 43.0  # 20 W, normal operation; leaves 3 dB for the healing boost
+    mimo_layers: 64             # 64T64R massive MIMO (default for 5G NR macro)
+    bwp_active: 0               # active Bandwidth Part index (0 = initial BWP)
+    bwp_bandwidth_mhz: 100       # 100 MHz FR1 (n78/n79 C-band)
+    initial_state: "active"     # active | shallow_sleep | deep_sleep | extreme_deep_sleep
+    neighbors: [1, 2, 3]        # adjacent gNB IDs for inter-cell coordination
+
+  - id: 1
+    x_m: 500.0      # 500 m northeast of center
+    y_m: 500.0
+    gnb_type: "macro"
+    max_tx_power_dbm: 46.0
+    nominal_tx_power_dbm: 43.0  # 20 W, normal operation; leaves 3 dB for the healing boost
+    mimo_layers: 64
+    bwp_active: 0
+    bwp_bandwidth_mhz: 100
+    initial_state: "active"
+    neighbors: [0, 2, 4]
+
+  - id: 2
+    x_m: -500.0     # 500 m northwest of center
+    y_m: 500.0
+    gnb_type: "macro"
+    max_tx_power_dbm: 46.0
+    nominal_tx_power_dbm: 43.0  # 20 W, normal operation; leaves 3 dB for the healing boost
+    mimo_layers: 64
+    bwp_active: 0
+    bwp_bandwidth_mhz: 100
+    initial_state: "active"
+    neighbors: [0, 1, 5]
+
+  - id: 3
+    x_m: 500.0      # 500 m southeast of center
+    y_m: -500.0
+    gnb_type: "macro"
+    max_tx_power_dbm: 46.0
+    nominal_tx_power_dbm: 43.0  # 20 W, normal operation; leaves 3 dB for the healing boost
+    mimo_layers: 64
+    bwp_active: 0
+    bwp_bandwidth_mhz: 100
+    initial_state: "active"
+    neighbors: [0, 4, 5]
+
+  - id: 4
+    x_m: 0.0        # directly south of center
+    y_m: -500.0
+    gnb_type: "macro"
+    max_tx_power_dbm: 46.0
+    nominal_tx_power_dbm: 43.0  # 20 W, normal operation; leaves 3 dB for the healing boost
+    mimo_layers: 64
+    bwp_active: 0
+    bwp_bandwidth_mhz: 100
+    initial_state: "active"
+    neighbors: [1, 3, 5]
+
+  - id: 5
+    x_m: -500.0     # 500 m southwest of center
+    y_m: -500.0
+    gnb_type: "macro"
+    max_tx_power_dbm: 46.0
+    nominal_tx_power_dbm: 43.0  # 20 W, normal operation; leaves 3 dB for the healing boost
+    mimo_layers: 64
+    bwp_active: 0
+    bwp_bandwidth_mhz: 100
+    initial_state: "active"
+    neighbors: [2, 3, 4]
+
+# -----------------------------------------------------------------------------
+# 5G KPI THRESHOLDS
+# Used by agents and safety guard to evaluate network health.
+# Aligned with 3GPP TS 38.300 and TS 38.331 NR definitions.
+# -----------------------------------------------------------------------------
+kpi_thresholds:
+  prb_utilization_low: 0.15       # 15% — below this, gNB is underloaded (candidate for cell shutdown)
+  prb_utilization_high: 0.85      # 85% — above this, gNB is overloaded (needs layer boost or handover)
+  coverage_floor_pct: 0.95        # 95% — minimum acceptable geographic coverage (SS-RSRP based)
+  rsrp_min_dbm: -110.0            # dBm — 3GPP minimum SS-RSRP threshold for 5G NR (TS 38.133)
+  ss_rsrq_min_db: -15.0           # dB — minimum SS-RSRQ for acceptable 5G signal quality
+  cqi_min: 4                      # minimum CQI (0-15 scale), below this = degraded modulation
+  mcs_min: 10                     # minimum MCS index, below this = inefficient coding
+
+# -----------------------------------------------------------------------------
+# 5G gNB ENERGY MODEL
+# Multi-level sleep model. The idea of several sleep levels follows 3GPP TR 38.864.
+# Each sleep level corresponds to deactivating specific hardware components:
+#   active:         full operation — all hardware active
+#   shallow_sleep:  PA idle, digital active — ~30% of active power
+#   deep_sleep:     PA off, transceiver idle — ~15% of active power
+#   extreme_deep:   all RF off, digital sleep — ~5% of active power
+# The watt values are parameters of this simulator. They were not measured on a gNB.
+# -----------------------------------------------------------------------------
+energy_model:
+  # Active mode — full gNB power draw at 100% PRB utilization (traffic-dependent)
+  active_watts_per_gnb: 3800.0   # maximum at 100% PRB / 64 layers
+  idle_watts_per_gnb: 800.0      # active but 0% PRB (baseband + RF chains idle)
+  linear_slope_watts_per_pct: 30.0  # per % PRB: (3800 - 800) / 100
+  # MIMO layer contribution (additional power per active spatial layer)
+  watts_per_mimo_layer: 15.0     # each active spatial layer adds ~15W (beamforming + processing)
+  # Multi-level sleep mode power levels (fraction of active idle power)
+  sleep_mode_power_fractions:
+    shallow_sleep: 0.30          # 30% of idle_watts — PA idle, digital active
+    deep_sleep: 0.15             # 15% of idle_watts — RF off, transceiver sleep
+    extreme_deep_sleep: 0.05     # 5% of idle_watts — all RF off, digital micro-sleep
+
+# -----------------------------------------------------------------------------
+# SIMULATION PARAMETERS
+# Two control loops run concurrently matching O-RAN architecture:
+#   - Non-RT RIC loop: slow, every 300 seconds (5 min) — energy saving rApp
+#   - Near-RT RIC loop: fast, every 10 seconds — self-healing xApp
+# One simulator tick = one healing check = 10 s.
+# The energy loop decides every 30 ticks: 288 decisions in 24 hours.
+# -----------------------------------------------------------------------------
+simulation:
+  tick_interval_energy_seconds: 300     # 5 minutes — non-RT RIC energy saving decision interval
+  tick_interval_healing_seconds: 10     # 10 seconds — near-RT RIC self-healing monitoring interval
+  total_ticks: 8640                     # 24 h at 10 s per tick
+  sim_start_hour: 0                     # simulation starts at midnight (hour 0)
+  distance_between_cells_m: 500.0       # meters — inter-gNB distance for path-loss calculations
+
+# -----------------------------------------------------------------------------
+# FAILURE MODEL
+# 28.8 failures per day is a stress test, not a real failure rate. It is the
+# density the project always used (1 per 10 five-minute steps).
+# -----------------------------------------------------------------------------
+failure_model:
+  failures_per_day: 28.8                # whole network, Poisson arrivals

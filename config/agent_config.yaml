@@ -1,0 +1,102 @@
+# =============================================================================
+# MODULE: config/agent_config.yaml
+# PURPOSE: All AI agent hyperparameters for 5G RAN energy saving (cell
+#          shutdown use case). Changing these never requires touching
+#          Python files.
+# INPUTS:  N/A (static configuration file)
+# OUTPUTS: Dictionary loaded via yaml.safe_load() by agent and training modules.
+# DEPENDENCIES: PyYAML (pyyaml>=6.0)
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# ENERGY SAVING AGENT — 5G Cell Shutdown
+# Uses PPO (Proximal Policy Optimization) via stable-baselines3.
+# Decides which gNBs to power down (and to what sleep level) to save energy
+# while maintaining SS-RSRP coverage and 5G QoS constraints.
+# ACTION: MultiDiscrete — 0 = active, 1 = shallow_sleep, 2 = deep_sleep,
+#                          3 = extreme_deep_sleep (cell shutdown)
+# REWARD: see reward_weights below and RANEnv.step()
+# -----------------------------------------------------------------------------
+energy_agent:
+  algorithm: PPO                    # Proximal Policy Optimization — stable on-policy RL
+  learning_rate: 0.0001             # Reduced from 3e-4 to 1e-4 for more stable training
+  gamma: 0.99                       # discount factor — future rewards weighted at 99%
+  n_steps: 2048                     # steps per rollout batch before update
+  batch_size: 64                    # mini-batch size for each PPO update
+  n_epochs: 10                      # number of PPO epochs per update
+  ent_coef: 0.01                    # entropy coefficient — encourages exploration
+  clip_range: 0.2                   # PPO clip range — prevents overly large updates
+  max_grad_norm: 0.5                # Gradient clipping — prevents exploding gradients
+  # Reward weights: trade-off between energy reduction, coverage, and 5G QoS
+  # Total should sum to ~1.0 for stable reward scaling
+  reward_weights:
+    energy_saved_pct: 0.5           # 50% — primary objective: 5G cell shutdown energy reduction
+    coverage_penalty: 0.25          # 25% — penalize SS-RSRP coverage drops below floor
+    qos_violation_penalty: 0.1      # 10% — penalize 5G KPI violations (PRB overload, CQI < 4)
+    sleep_mode_cost_penalty: 0.1    # 10% — penalize deep sleep recovery cost (hysteresis)
+    mimo_efficiency_bonus: 0.05     #  5% — reward matching MIMO layers to PRB load
+  confidence_threshold: 0.5         # minimum confidence to execute a decision (0.0-1.0)
+  # 5G sleep mode action cost — penalizes deeper sleep proportionally to recovery time
+  sleep_mode_cost:
+    active: 0.0                     # no cost — gNB fully operational
+    shallow_sleep: 0.1              # low cost — quick recovery (~10ms)
+    deep_sleep: 0.3                 # medium cost — moderate recovery (~1s)
+    extreme_deep_sleep: 0.6         # high cost — slow recovery (~10s, effective cell shutdown)
+
+# -----------------------------------------------------------------------------
+# SELF-HEALING AGENT — 5G gNB Anomaly Detection & Compensation
+# Uses Isolation Forest (scikit-learn) for anomaly detection on 5G gNB KPIs.
+# Automatically compensates failed gNBs by boosting neighbor Tx power and
+# reconfiguring MIMO layers.
+# -----------------------------------------------------------------------------
+healing_agent:
+  model: IsolationForest            # unsupervised anomaly detection — no labeled failures needed
+  contamination: 0.05               # expected fraction of anomalies in training data (5%)
+  n_estimators: 100                 # number of isolation trees in the forest
+  max_samples: auto                 # sample size per tree (auto = min(256, n_samples))
+  anomaly_threshold: 0.0            # compared with score - limit learned in training; below = anomaly
+  consecutive_anomaly_ticks: 3      # require 3+ consecutive ticks of anomaly to declare failure
+  # Compensation parameters — 5G neighbor gNB power boost + layer adjustment
+  power_boost_db: 3.0               # dB — initial Tx power boost applied to neighbor gNBs
+  max_boost_db: 6.0                 # dB — maximum allowed power boost (hardware limit)
+  layer_reduction_boost_db: 1.5     # dB — additional gain per MIMO layer reduced on failed gNB
+  detection_window_ticks: 6         # rolling window size for KPI history anomaly scoring
+  # MTTR tracking
+  recovery_timeout_ticks: 36        # 6 minutes at 10 s per tick — longer outages are logged
+
+# -----------------------------------------------------------------------------
+# TRAINING HYPERPARAMETERS
+# Controls episode counts and checkpoint frequency for both agents.
+# -----------------------------------------------------------------------------
+training:
+  energy_episodes: 500              # total PPO training episodes for energy agent
+  healing_episodes: 200             # total training episodes for healing agent
+  eval_episodes: 50                 # number of evaluation episodes (no training, just inference)
+  checkpoint_every: 50              # save model checkpoint every N episodes
+  eval_every: 50                    # run evaluation metrics every N episodes during training
+  random_seed: 42                   # fixed seed for reproducibility
+
+# -----------------------------------------------------------------------------
+# BASELINE AGENTS (static rules — no training, no learning)
+# Used as comparison point in evaluate.py
+# -----------------------------------------------------------------------------
+baseline:
+  energy:
+    prb_sleep_threshold: 0.15       # 15% PRB — set gNB to deep_sleep if below this (cell shutdown)
+    sleep_hours: [0, 1, 2, 3, 4, 5, 6, 7]  # only shutdown during 00:00-07:59 (low traffic)
+    decision_delay_seconds: 300     # 5 minutes — simulates human reaction time
+  healing:
+    neighbor_boost_db: 3.0          # dB — fixed boost for all neighbors of failed gNB
+    detection_delay_seconds: 120    # 2 minutes — simulates manual detection time
+    recovery_delay_seconds: 600     # 10 minutes — simulates manual recovery time
+
+# -----------------------------------------------------------------------------
+# SAFETY GUARD (5G-specific constraints)
+# Validates all actions before they touch the network via digital twin check.
+# -----------------------------------------------------------------------------
+safety_guard:
+  max_coverage_drop_pct: 0.05       # 5% — block action if predicted SS-RSRP coverage drops more than this
+  max_coverage_drop_healing_pct: 0.15  # 15% — relaxed limit for self-healing policies
+  max_energy_increase_pct: 0.05     # 5% — block action if predicted energy increases more than this
+  min_rsrp_margin_db: 3.0           # dB — require this margin above rsrp_min_dbm after action
+  min_cqi_after_action: 4           # minimum CQI after gNB state change

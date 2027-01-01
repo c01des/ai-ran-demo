@@ -1,0 +1,167 @@
+/* Colours, type and the fixed frame: top bar, navigation, page, gNB panel. */
+
+@font-face {
+  font-family: "Source Sans Pro";
+  src: url("../fonts/SourceSansPro-Regular.otf") format("opentype");
+  font-weight: 400;
+}
+@font-face {
+  font-family: "Source Sans Pro";
+  src: url("../fonts/SourceSansPro-Semibold.otf") format("opentype");
+  font-weight: 600;
+}
+
+:root {
+  --ground: #eef0f1;       /* page background */
+  --surface: #ffffff;      /* work areas */
+  --line: #cdd3d8;         /* 1 px borders */
+  --line-strong: #87929b;  /* borders of buttons and fields */
+  --ink: #1c2329;
+  --ink-soft: #56616b;
+  --accent: #00686f;       /* selection and links only */
+  --accent-soft: #e3eeee;
+
+  /* State. The sleep modes are one blue scale: darker = deeper sleep. */
+  --active: #dce8f3;
+  --shallow_sleep: #94bbdc;
+  --deep_sleep: #3d74a8;
+  --extreme_deep_sleep: #17406d;
+  --mode-edge: #6f9cc4;
+  --failed: #b3261e;
+  --blocked: #7a5200;
+  --blocked-soft: #fbefd2;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  grid-template: "top top top" auto
+                 "nav page panel" 1fr / 140px minmax(0, 1fr) 256px;
+  background: var(--ground);
+  color: var(--ink);
+  font: 400 14px/1.4 "Source Sans Pro", "Noto Sans", sans-serif;
+}
+
+h1, h2, p, ul, dl, dd { margin: 0; padding: 0; }
+h1 { font-size: 21px; font-weight: 600; line-height: 1.2; }
+h2 { font-size: 15px; font-weight: 600; }
+
+/* Buttons and fields */
+button, select, input[type="text"] {
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 2px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+select { padding: 0 4px; }
+.controls[inert] { opacity: 0.55; }
+.panel[inert] > * { visibility: hidden; }
+button:hover:not(:disabled) { background: var(--accent-soft); }
+button:disabled { color: var(--ink-soft); border-color: var(--line); cursor: default; }
+button[aria-pressed="true"], button[aria-pressed="true"]:hover:not(:disabled) { background: var(--accent); border-color: var(--accent); color: #fff; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.joined { display: inline-flex; }
+.joined button { border-radius: 0; margin-left: -1px; padding: 0 8px; }
+.joined button:first-child { margin-left: 0; border-radius: 2px 0 0 2px; }
+.joined button:last-child { border-radius: 0 2px 2px 0; }
+
+.skip-link { position: absolute; left: -999px; }
+.skip-link:focus { left: 8px; top: 8px; padding: 6px; background: var(--surface); z-index: 5; }
+
+/* Top bar */
+.topbar {
+  grid-area: top;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 18px;
+  padding: 7px 16px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.product { font-size: 16px; font-weight: 600; }
+.clock { display: flex; align-items: baseline; gap: 8px; min-width: 186px; }
+.clock-time { font-size: 19px; font-weight: 600; }
+.clock-state { color: var(--ink-soft); }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.controls label { margin-left: 8px; }
+.notice { margin-left: auto; color: var(--ink-soft); font-size: 13px; line-height: 1.25; }
+.notice span { display: block; }
+
+/* At the bottom of the window, so it is visible at each scroll position */
+.banner {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 16px;
+  background: var(--blocked-soft);
+  color: var(--blocked);
+  border-bottom: 1px solid var(--line);
+}
+
+/* Navigation */
+.nav { grid-area: nav; padding: 10px 0; border-right: 1px solid var(--line); }
+.nav ul { list-style: none; }
+.nav a { display: block; padding: 5px 16px; color: var(--accent); text-decoration: none; }
+.nav a:hover { text-decoration: underline; }
+.nav a[aria-current] { background: var(--surface); color: var(--ink); font-weight: 600; }
+
+.without-panel { grid-template-columns: 140px minmax(0, 1fr) 0; }
+.without-panel .panel { display: none; }
+
+main { grid-area: page; min-width: 0; padding: 14px 16px 24px; }
+main:focus { outline: none; }
+.empty { max-width: 60ch; color: var(--ink-soft); }
+h1 + .empty { margin-top: 6px; }
+
+/* Panel of the selected gNB */
+.panel { grid-area: panel; padding: 14px 16px 24px; background: var(--surface); border-left: 1px solid var(--line); font-size: 13px; }
+.panel h2 { margin: 14px 0 2px; }
+.panel .panel-title { margin: 0; font-size: 21px; line-height: 1.2; }
+.panel .joined { display: flex; margin-top: 8px; }
+.panel .joined button { flex: 1; padding: 0; }
+.panel dl { display: grid; grid-template-columns: 1fr auto; }
+.panel dt, .panel dd { padding: 4px 0; border-bottom: 1px solid var(--line); }
+.panel dt { color: var(--ink-soft); }
+.panel dd { text-align: right; }
+.panel .remark { margin-top: 8px; color: var(--ink-soft); }
+
+/* A state: colour sample and its name, always together */
+.mode { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.mode::before { content: ""; width: 10px; height: 10px; border: 1px solid var(--mode-edge); }
+.mode.active::before { background: var(--active); }
+.mode.shallow_sleep::before { background: var(--shallow_sleep); }
+.mode.deep_sleep::before { background: var(--deep_sleep); border-color: var(--deep_sleep); }
+.mode.extreme_deep_sleep::before { background: var(--extreme_deep_sleep); border-color: var(--extreme_deep_sleep); }
+.mode.failed { color: var(--failed); font-weight: 600; }
+.mode.failed::before { background: var(--failed); border-color: var(--failed); }
+
+/* Narrow window: the panel goes under the page. Phone: one column. */
+@media (max-width: 1180px) {
+  body { grid-template: "top top" auto "nav page" auto "nav panel" 1fr / 148px minmax(0, 1fr); }
+  .without-panel { grid-template-columns: 148px minmax(0, 1fr); }
+  .panel { border-left: 0; border-top: 1px solid var(--line); }
+  .notice { margin-left: 0; }
+  .notice span { display: inline; }
+}
+@media (max-width: 720px) {
+  body { grid-template: "top" auto "nav" auto "page" auto "panel" 1fr / minmax(0, 1fr); }
+  .without-panel { grid-template-columns: minmax(0, 1fr); }
+  .topbar, main, .panel { padding-left: 12px; padding-right: 12px; }
+  .controls label { margin-left: 0; }
+  button, select, input[type="text"] { height: 34px; }
+  .nav { padding: 0; border-right: 0; border-bottom: 1px solid var(--line); }
+  .nav ul { display: flex; overflow-x: auto; }
+  .nav a { padding: 9px 12px; white-space: nowrap; }
+}

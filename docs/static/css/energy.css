@@ -1,0 +1,61 @@
+/* Page "Energy saving": the day on one time axis, one decision. */
+
+/* The day: three charts, one time axis, one cursor.
+   Column 1 = scale or gNB name, column 2 = 24 hours, column 3 = values at the cursor. */
+.day { position: relative; display: grid; grid-template-columns: 62px minmax(0, 1fr) 150px; padding: 8px 14px 6px 10px; font-size: 13px; }
+/* The titles are over the cursor line, so it never crosses a word */
+.day .title { position: relative; z-index: 1; grid-column: 1 / 3; background: var(--surface); display: flex; flex-wrap: wrap; gap: 0 16px; padding: 4px 0 5px; }
+.day .title:not(:first-child) { margin-top: 9px; }
+.day .title span { font-size: 13px; font-weight: 400; color: var(--ink-soft); }
+.day .title .mode { font-weight: 400; color: var(--ink-soft); }
+.day .key::before { content: ""; display: inline-block; width: 18px; height: 0; margin-right: 6px; vertical-align: middle; border-top: 2px solid var(--ink); }
+.day .key.twin::before { border-top-color: #7d8891; }
+.day .key.area::before { height: 10px; border: 0; background: #e4e8eb; }
+.day .key.chosen::before { border-top-color: var(--accent); }
+.day .key.others::before { border-top: 1px solid #a5afb7; }
+
+.day .plot { grid-column: 2; }
+
+.readout { grid-column: 3; padding-left: 14px; }
+.readout.head { font-weight: 600; padding-top: 4px; }
+.readout dl { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; line-height: 17px; }
+.readout dt { color: var(--ink-soft); }
+.readout dd { text-align: right; }
+.readout .chosen { color: var(--accent); font-weight: 600; }
+
+.row-name { grid-column: 1; height: 22px; padding: 0; border: 0; background: none; text-align: left; color: var(--accent); font-size: 13px; }
+th .row-name[aria-pressed="true"]:not(:disabled) { background: none; color: var(--ink); font-weight: 600; }
+th .row-name[aria-pressed="true"]:hover:not(:disabled) { background: var(--accent-soft); }
+.row-mode { line-height: 22px; }
+.bar { height: 22px; }
+.bar .segment { stroke-width: 1; }
+.bar .active { fill: var(--active); stroke: var(--mode-edge); }
+.bar .shallow_sleep { fill: var(--shallow_sleep); stroke: var(--shallow_sleep); }
+.bar .deep_sleep { fill: var(--deep_sleep); stroke: var(--deep_sleep); }
+.bar .extreme_deep_sleep { fill: var(--extreme_deep_sleep); stroke: var(--extreme_deep_sleep); }
+.bar .failed { fill: var(--failed); stroke: var(--failed); }
+.bar text { fill: var(--ink); pointer-events: none; }
+.bar text.on-dark { fill: #fff; }
+.hours { height: 20px; }
+
+/* The cursor crosses the three charts. The area on top of them reads the pointer. */
+.pointer-area { position: absolute; cursor: crosshair; touch-action: pan-y; }
+.cursor { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--accent); pointer-events: none; }
+.cursor span { position: absolute; bottom: -20px; left: 0; transform: translateX(-50%); padding: 0 4px; background: var(--accent); color: #fff; font-size: 12px; line-height: 17px; }
+.cursor.hover { background: var(--ink-soft); }
+
+/* One decision */
+.decision .facts { padding: 4px 14px 9px; color: var(--ink-soft); }
+.decision .facts b { color: var(--ink); font-weight: 600; }
+.decision thead tr:first-child th { height: 24px; border-bottom: 0; color: var(--ink-soft); font-weight: 400; }
+.decision thead tr:first-child th[colspan] { border-bottom: 1px solid var(--line); }
+
+@media (max-width: 720px) {
+  .day { grid-template-columns: 44px minmax(0, 1fr); padding: 8px 10px 6px; }
+  .day .title { grid-column: 1 / -1; }
+  .day .title:not(:first-child) { margin-top: 0; padding-top: 12px; }
+  .readout { position: relative; z-index: 1; grid-column: 1 / -1; margin-top: 7px; padding: 0; background: var(--surface); }
+  .readout.head { grid-row: 1; }
+  .readout dl { grid-template-columns: repeat(2, 1fr auto); }
+  .row-mode { display: none; }   /* the mode is also in the table and in the panel */
+}

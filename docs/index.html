@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Overview - AI-RAN Autonomous Operations</title>
+  <link rel="icon" href="static/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="static/css/frame.css">
+  <link rel="stylesheet" href="static/css/parts.css">
+  <link rel="stylesheet" href="static/css/energy.css">
+  <link rel="stylesheet" href="static/css/pages.css">
+  <script type="module" src="static/js/main.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#page">Go to the page content</a>
+
+  <header class="topbar">
+    <p class="product">AI-RAN Autonomous Operations</p>
+    <div class="clock">
+      <span class="clock-time" id="clock-time">--:--:--</span>
+      <span class="clock-state" id="clock-state">Starting</span>
+    </div>
+    <div class="controls" id="controls" role="group" aria-label="Simulation" inert>
+      <button type="button" id="play">Pause</button>
+      <span class="joined" id="speeds" role="group" aria-label="Speed"></span>
+      <button type="button" id="skip-hour">Skip to next hour</button>
+      <button type="button" id="skip-day">Skip to 24:00</button>
+      <label>Scenario <select id="scenario"></select></label>
+      <button type="button" id="reset">Reset</button>
+    </div>
+    <p class="notice"><span>Simulated network, 6 gNBs.</span> <span>No live network is connected.</span></p>
+  </header>
+
+  <div class="banner" id="banner" role="alert" hidden></div>
+
+  <nav class="nav" aria-label="Pages">
+    <ul id="nav-list"></ul>
+  </nav>
+
+  <main id="page" tabindex="-1">
+    <p class="empty">Starting the simulation.</p>
+  </main>
+
+  <aside class="panel" id="gnb-panel" aria-label="Selected gNB" inert></aside>
+
+  <noscript>This page needs JavaScript to draw the simulation.</noscript>
+</body>
+</html>
